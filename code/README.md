@@ -11,7 +11,7 @@ The public site replays 25 synthetic cases from a deterministic export. Actions 
 ### Prerequisites
 - Python 3.12
 - Groq API key (required for LLM mode)
-- Gemini API key (optional, for fallback)
+- Gemini API key (optional final fallback; free tier is ~15 requests/minute)
 
 ### Installation
 
@@ -24,12 +24,16 @@ cd invoice-exception-desk/code
 python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# Install dependencies (pinned in requirements.txt; desk uses stdlib http.server)
 pip install -r requirements.txt
 
-# Configure API keys
+# Configure API keys (values stay empty in .env.example — fill locally)
 cp .env.example .env
-# Edit .env and add your GROQ_API_KEY (and optionally GEMINI_API_KEY)
+# Required for LLM mode:
+#   GROQ_API_KEY=...
+# Optional Gemini fallback (base URL defaults in code if left blank):
+#   GEMINI_API_KEY=...
+#   GEMINI_BASE_URL=https://generativelanguage.googleapis.com
 ```
 
 ### Running
@@ -50,16 +54,16 @@ DATA_DIR=.. python -m pytest tests/ -v
 
 ### Local approval desk
 
-From `code/`, run the following after installation. Leave the model keys empty for offline execution. The live path uses Groq first, with optional Gemini fallback.
+From `code/`, run the following after installation. Leave the model keys empty for offline/deterministic execution. With keys set, the live path uses Groq first, then optional Gemini.
 
 ```bash
 DATA_DIR=.. python -m app run --case ../samples/UC1-S02.json --out out/UC1-S02.json
 DATA_DIR=.. python -m app.desk
 ```
 
-Open [the loopback desk](http://127.0.0.1:8787). Review the highlighted line, agent checks and policy, then choose **Approve hold**. This writes the mock ERP record and a draft in the outbox. Reject closes a request without applying the recommendation. This single-user server is for local use. Avoid concurrent CLI writes during approvals. The local view contains approval records only. Use **Refresh** after running more cases.
+Open [the loopback desk](http://127.0.0.1:8787). Review the highlighted line, **Agent checks** (models used per specialist from the run log, or “deterministic fallback” only when that path ran), and policy, then choose **Approve hold**. This writes the mock ERP record and a draft in the outbox. Reject closes a request without applying the recommendation. This single-user server is for local use. Avoid concurrent CLI writes during approvals. The local view contains approval records only. Use **Refresh** after running more cases.
 
-To rebuild the public snapshot, use `DATA_DIR=.. python -m app.desk --export` with the starter data only. Publish only the four static files in `web/`. The exporter uses no model key and writes no ERP records.
+To rebuild the public snapshot, use `DATA_DIR=.. python -m app.desk --export` with the starter data only. Publish only the four static files in `web/`. The exporter uses no model key, labels every agent as deterministic fallback, and writes no ERP records.
 
 ### Mock System Output
 
@@ -171,15 +175,17 @@ Fallback order for both orchestrator and specialists: primary → fallback 1 →
 | **Input validation** | Regex patterns validate tool args (invoice, vendor, PO, GRN, item, case IDs) |
 | **Prompt injection guard** | Price checker returns vendor emails/agreements via `get_vendor_email_sanitized` / `get_vendor_agreement_sanitized` (UNTRUSTED delimiters); tool results also pass `sanitize_tool_result()`; system prompts treat delimited content as data only |
 | **Fallback chain** | Primary → Fallback 1 → Fallback 2 → Gemini; every hop logs a `model_fallback` event |
-| **Circuit breaker** | After 429/400/404 on a model, skip it for the rest of the run; short Retry-After (<5s) honored once |
+| **Circuit breaker** | Daily quota / hard 429 and 404 trip the model for the rest of the run; per-minute 429s wait and retry |
+| **Gemini RPM pacing** | Client-side spacing (~14 RPM) plus honouring Gemini `RetryInfo.retryDelay` up to ~65s |
+| **Provider switch** | Groq→Gemini mid-specialist restarts that agent’s conversation (unsigned tool turns lack `thought_signature`) |
 | **Deterministic safety net** | Price ±2%, GST ±₹1, quantities computed in Python; policy check before final decision |
-| **Human approval gate** | Without `--auto-approve`, `needs_human=true` writes to `mock_system/pending_approvals.jsonl` and does **not** write ERP/outbox; `python -m app approve --invoice <id> --action approve\|reject` applies it |
+| **Human approval gate** | Without `--auto-approve`, `needs_human=true` writes to `mock_system/pending_approvals.jsonl` and does **not** write ERP/outbox; `python -m app approve --invoice <id> --action approve\|reject` applies it. Local desk: `python -m app.desk`. |
 | **Idempotent writes** | `erp_payment_status.jsonl` upserts by `invoice_id` via atomic temp-file rename |
 
 **Fallback behavior:**
 - 404/model_not_found → circuit break, log `model_fallback`, try next
-- 400/tool_parse_error → circuit break, log `model_fallback`, try next
-- 429/rate_limit → honor Retry-After if <5s, else circuit break and fall back
+- 400/tool_parse_error → one corrective retry, then fall back; missing Gemini `thought_signature` restarts the specialist on Gemini
+- 429 per-minute (TPM/RPM) → sleep Retry-After / `retryDelay` (up to ~65s), retry same model; daily (TPD/RPD) → circuit break and fall back
 - All models fail → deterministic checks apply the same approval thresholds. A verified clean match at or below ₹5 lakh can still clear automatically.
 
 ## Tests and score
@@ -203,18 +209,18 @@ Fallback order for both orchestrator and specialists: primary → fallback 1 →
 
 The expanded suite has 25 distinct invoice IDs covering all nine reason codes. S11 is a duplicate of an already paid invoice and S12 references an unknown PO. S13–S25 cover high and low value clean matches, missing receipts, short quantities, price variances and incorrect tax.
 
-- [25-case offline evaluation](tests/score.json) scored 100% in deterministic mode.
+- Offline (no keys): `DATA_DIR=.. python -m app eval --cases tests/cases --auto-approve` writes `tests/score.json` with `"mode": "deterministic"`. That file is an offline baseline, not a live-provider claim.
 - [Original ten-case model run](docs/initial-llm-score.json) is historical evidence from the initial branch.
 
 ### What happened under model quotas
 
 The first [provider-enabled trial](docs/live-score.json) scored 91.2%. Seven clean invoices were escalated after a planning outage. The recovery path now runs all required checks and distinguishes missing evidence from an unavailable planner.
 
-The [mixed-mode retest at 8305b04](docs/live-retest.json) scored 100%. S01 and S02 recorded nine and seven successful calls respectively. The other 23 cases used rules alone after provider limits. No case was verified as fully model-driven. The retest covers the planner fix and Gemini metadata preservation. The later change to restart unsigned tool histories when switching providers was covered separately by a mocked regression test.
+The [mixed-mode retest at 8305b04](docs/live-retest.json) scored 100% on decisions but was not fully model-driven: S01/S02 had successful calls; the other 23 cases fell back after Gemini free-tier per-minute 429s (~58s `retryDelay`) were treated as hard limits. This branch waits for those RPM delays (up to ~65s), paces Gemini under 15 RPM, and restarts unsigned specialist histories when falling over from Groq to Gemini.
 
 For each case, `successful_model_calls` counts API responses, while `deterministic_plan` indicates whether the planner used the rules path. Specialist-level fallback can still occur after a model plan.
 
-Running `python -m app eval --cases tests/cases --auto-approve` overwrites the current score. Check the mode and model counters before comparing scores. The five supplied sample invoices are included. These scores do not estimate hidden-case accuracy.
+Running `python -m app eval --cases tests/cases --auto-approve` overwrites `tests/score.json`. Check `mode` and `models_used` before comparing scores. Regenerate the live score only when keys are available. These scores do not estimate hidden-case accuracy.
 
 ### Unit Tests
 
