@@ -76,27 +76,30 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph Groq["Groq API"]
-        P[Primary Model<br/>llama-4-scout]
-        S[Secondary Model<br/>llama-3.3-70b]
+        P[Primary<br/>orchestrator / specialist]
+        F1[Fallback 1<br/>gpt-oss-20b]
+        F2[Fallback 2<br/>gpt-oss-120b]
     end
 
     subgraph Google["Google API"]
-        G[Gemini Flash<br/>optional]
+        G[gemini-3.5-flash-lite<br/>optional]
     end
 
     subgraph Fallback["Fallback Logic"]
-        R1[Retry with<br/>backoff + jitter]
-        R2[Retry with<br/>backoff + jitter]
-        DET[Deterministic<br/>Mode]
+        RPM[Wait retryDelay<br/>up to ~65s for RPM]
+        DET[Deterministic<br/>checks]
     end
 
-    P -->|429/timeout| R1
-    R1 -->|exhausted| S
-    S -->|429/timeout| R2
-    R2 -->|exhausted| G
-    G -->|no key| DET
-    G -->|error| DET
+    P -->|RPM 429| RPM
+    RPM -->|ok| P
+    P -->|daily 429 / 404 / fail| F1
+    F1 -->|fail| F2
+    F2 -->|fail| G
+    G -->|RPM 429| RPM
+    G -->|no key / daily / fail| DET
 ```
+
+Defaults: orchestrator `openai/gpt-oss-120b`, specialists `qwen/qwen3.8-27b`, then `openai/gpt-oss-20b` → `openai/gpt-oss-120b` → Gemini when `GEMINI_API_KEY` is set. Gemini calls are paced under free-tier ~15 RPM. Crossing from Groq tool turns into Gemini restarts that specialist so `thought_signature` is not required from Groq history.
 
 ## Decision Flow
 

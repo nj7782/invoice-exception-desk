@@ -55,3 +55,37 @@ def test_missing_record_does_not_break_queue(local_desk):
     erp.write_pending_approval("INV-99999", "escalate", "UNKNOWN_PO", None, {"trace_id":"missing"})
     status, body = local_desk("GET", "/api/queue")
     assert status == 200 and json.loads(body)[0]["items"] == []
+
+
+def test_agent_checks_label_uses_trace_models(tmp_path, monkeypatch):
+    from app.logger import create_logger
+    from app.config import LOG_DIR
+
+    invoice = "INV-20041"
+    trace = "desk-models"
+    result = desk.OrchestratorAgent(False).process_invoice(invoice, "UC1-S02", trace)
+    payload = result.model_dump()
+    payload["other_reasons"] = [r for r in payload.get("other_reasons", []) if r != "deterministic_fallback"]
+
+    logger = create_logger(trace)
+    logger.log_file = LOG_DIR / f"{trace}.jsonl"
+    if logger.log_file.exists():
+        logger.log_file.write_text("")
+    logger.log_call("orchestrator", "openai/gpt-oss-120b", "plan", "ok")
+    logger.log_call("fraud_detector", "qwen/qwen3.8-27b", "check", "ok")
+    logger.log_tool_result("orchestrator", "execution_plan", json.dumps({
+        "planned": result.model_dump() and [
+            "fraud_detector", "grn_quantity_checker", "po_price_matcher", "gst_validator"
+        ],
+        "completed": [
+            "fraud_detector", "grn_quantity_checker", "po_price_matcher", "gst_validator"
+        ],
+        "skipped": [],
+    }))
+    logger.log_error("grn_quantity_checker", "LLM error, falling back to deterministic: boom")
+
+    row = desk.present(invoice, payload, "pending")
+    assert "openai/gpt-oss-120b" in row["run_label"]
+    assert row["agent_modes"]["fraud_detector"] == "qwen/qwen3.8-27b"
+    assert "deterministic fallback" in row["agent_modes"]["grn_quantity_checker"]
+    assert "Recorded deterministic run" not in row["run_label"]

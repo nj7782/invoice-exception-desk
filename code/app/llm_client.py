@@ -55,16 +55,21 @@ class ModelUnavailableError(LLMError):
 _circuit_breaker: Dict[str, str] = {}
 _model_success_counts: Dict[str, int] = {}
 _current_case_id: str = ""
+_gemini_last_call_at: float = 0.0
 
-TPM_RETRY_AFTER_MAX = 20.0
+# Free-tier Gemini RPM 429s commonly ask for ~58s; honour RetryInfo up to this.
+TPM_RETRY_AFTER_MAX = 65.0
+# Stay under free-tier 15 requests/minute with a small margin.
+GEMINI_MIN_INTERVAL_SECONDS = 60.0 / 14.0
 
 
 def reset_circuit_breaker():
     """Reset the circuit breaker for a new run."""
-    global _circuit_breaker, _model_success_counts, _current_case_id
+    global _circuit_breaker, _model_success_counts, _current_case_id, _gemini_last_call_at
     _circuit_breaker = {}
     _model_success_counts = {}
     _current_case_id = ""
+    _gemini_last_call_at = 0.0
 
 
 def set_current_case_id(case_id: str):
@@ -118,11 +123,27 @@ def calculate_backoff(attempt: int) -> float:
 
 
 def parse_retry_after(error_str: str) -> Optional[float]:
-    """Parse Retry-After / try-again-in value from error message."""
+    """Parse Retry-After / Gemini RetryInfo.retryDelay / try-again-in values."""
+    # Gemini: {"@type":"...RetryInfo","retryDelay":"58s"} or retryDelay': '58.4s'
+    match = re.search(
+        r'retrydelay["\']?\s*[:=]\s*["\']?(\d+(?:\.\d+)?)(ms|s)?',
+        error_str,
+        re.IGNORECASE,
+    )
+    if match:
+        value = float(match.group(1))
+        unit = (match.group(2) or "s").lower()
+        return value / 1000.0 if unit == "ms" else value
+
     error_lower = error_str.lower()
     match = re.search(r'retry[_-]?after[:\s]*(\d+(?:\.\d+)?)', error_lower)
     if match:
         return float(match.group(1))
+    match = re.search(r'please retry in\s+(\d+(?:\.\d+)?)\s*(ms|s)?', error_lower)
+    if match:
+        value = float(match.group(1))
+        unit = (match.group(2) or "s").lower()
+        return value / 1000.0 if unit == "ms" else value
     match = re.search(r'try again in\s+(\d+(?:\.\d+)?)\s*s', error_lower)
     if match:
         return float(match.group(1))
@@ -138,9 +159,14 @@ def parse_retry_after(error_str: str) -> Optional[float]:
 def is_daily_rate_limit(error_str: str) -> bool:
     """True if this is a per-day limit (TPD/RPD) that should circuit-break."""
     error_lower = error_str.lower()
+    compact = error_lower.replace("_", "").replace("-", "")
+    if "perminute" in compact:
+        # quotaId like GenerateRequestsPerMinute... beats FreeTier wording
+        return False
     return (
         "tokens per day" in error_lower
         or "requests per day" in error_lower
+        or "perday" in compact
         or "tpd" in error_lower
         or "rpd" in error_lower
         or "per day" in error_lower
@@ -150,18 +176,55 @@ def is_daily_rate_limit(error_str: str) -> bool:
 
 def is_per_minute_rate_limit(error_str: str, retry_after: Optional[float] = None) -> bool:
     """True if this is a TPM/RPM limit that should wait-and-retry."""
+    if is_daily_rate_limit(error_str):
+        return False
     error_lower = error_str.lower()
+    compact = error_lower.replace("_", "").replace("-", "")
     if (
         "tokens per minute" in error_lower
         or "requests per minute" in error_lower
         or "tpm" in error_lower
         or "rpm" in error_lower
         or "per minute" in error_lower
+        or "perminute" in compact
     ):
         return True
+    # Gemini free-tier RPM often only sends RESOURCE_EXHAUSTED + retryDelay ~58s.
     if retry_after is not None and 0 < retry_after <= TPM_RETRY_AFTER_MAX:
-        return not is_daily_rate_limit(error_str)
+        return True
     return False
+
+
+def _pace_gemini_calls() -> None:
+    """Client-side spacing so Gemini stays under free-tier ~15 RPM."""
+    global _gemini_last_call_at
+    now = time.time()
+    wait = GEMINI_MIN_INTERVAL_SECONDS - (now - _gemini_last_call_at)
+    if _gemini_last_call_at > 0 and wait > 0:
+        time.sleep(wait)
+    _gemini_last_call_at = time.time()
+
+
+def _messages_need_gemini_restart(messages: List[Dict[str, Any]]) -> bool:
+    """True when history has tool turns without Gemini thought_signature."""
+    return any(
+        m.get("tool_calls") and not any(
+            tc.get("extra_content", {}).get("google", {}).get("thought_signature")
+            for tc in m["tool_calls"]
+        )
+        for m in messages
+    )
+
+
+def _truncate_to_task_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Keep system + first user turn so a specialist can restart on Gemini."""
+    return [m for m in messages if m.get("role") in ("system", "user")][:2]
+
+
+def is_thought_signature_error(error_str: str) -> bool:
+    """Gemini 400 when prior tool calls lack thought_signature (cross-provider)."""
+    lower = error_str.lower()
+    return "thought_signature" in lower or "function call is missing a thought" in lower
 
 
 def is_model_not_found_error(error_str: str) -> bool:
@@ -231,14 +294,9 @@ def call_single_model(
     logger = get_logger()
     # A Groq tool turn has no Gemini signature. Restart that specialist from
     # its task when crossing providers, so Gemini can request its own evidence.
-    restart = is_gemini and any(
-        m.get("tool_calls") and not any(
-            tc.get("extra_content", {}).get("google", {}).get("thought_signature")
-            for tc in m["tool_calls"]
-        ) for m in messages
-    )
+    restart = is_gemini and _messages_need_gemini_restart(messages)
     if restart:
-        messages = [m for m in messages if m["role"] in ("system", "user")]
+        messages = _truncate_to_task_messages(messages)
     prompt_text = _prompt_summary_from_messages(messages)
     
     start_time = time.time()
@@ -262,6 +320,9 @@ def call_single_model(
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "required"
+
+        if is_gemini:
+            _pace_gemini_calls()
         
         response = client.chat.completions.create(**kwargs)
         latency_ms = (time.time() - start_time) * 1000
@@ -331,6 +392,11 @@ def call_single_model(
         if is_model_not_found_error(error_str):
             raise ModelNotFoundError(f"Model {model} not found") from e
         
+        if is_thought_signature_error(error_str):
+            raise ToolParseError(
+                f"Missing thought_signature on {model}: {error_str[:120]}"
+            ) from e
+
         if is_tool_parse_error(error_str):
             raise ToolParseError(f"Tool parse error on {model}: {error_str[:120]}") from e
         
@@ -366,8 +432,9 @@ def call_llm(
     """
     Call the LLM with fallback chain and circuit breaker.
     
-    - TPM/RPM 429: sleep Retry-After (<=20s) and retry same model once
+    - TPM/RPM 429: sleep Retry-After / Gemini retryDelay (<=65s) and retry same model
     - TPD/RPD 429: circuit-break for the rest of the run
+    - Cross-provider Gemini thought_signature 400: restart conversation on Gemini
     - 400 tool_use_failed: retry once with corrective message, then fall back
     """
     logger = get_logger()
@@ -403,19 +470,24 @@ def call_llm(
                 )
             continue
         
+        active_messages = messages
         try:
             client, is_gemini = _get_client(provider)
+            if is_gemini and _messages_need_gemini_restart(active_messages):
+                active_messages = _truncate_to_task_messages(active_messages)
             
             result = call_single_model(
                 client=client,
                 model=current_model,
-                messages=messages,
+                messages=active_messages,
                 agent_name=agent_name,
                 tools=tools,
                 temperature=temperature,
                 max_tokens=max_tokens,
                 is_gemini=is_gemini,
             )
+            if is_gemini and active_messages is not messages:
+                result = {**result, "restart_history": True}
             return result
             
         except ModelNotFoundError as e:
@@ -433,13 +505,41 @@ def call_llm(
             continue
             
         except ToolParseError as e:
+            client, is_gemini = _get_client(provider)
+            # Cross-provider tool history: restart specialist on Gemini once.
+            if is_gemini and is_thought_signature_error(str(e)):
+                restarted = _truncate_to_task_messages(messages)
+                try:
+                    result = call_single_model(
+                        client=client,
+                        model=current_model,
+                        messages=restarted,
+                        agent_name=agent_name,
+                        tools=tools,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        is_gemini=True,
+                    )
+                    return {**result, "restart_history": True}
+                except Exception as restart_err:
+                    if logger:
+                        logger.log_fallback(
+                            from_model=current_model,
+                            to_model="(next in chain)",
+                            reason=f"thought_signature restart failed: {type(restart_err).__name__}",
+                            agent=agent_name,
+                            case_id=_current_case_id,
+                        )
+                    previous_model = current_model
+                    last_error = e
+                    continue
+
             # Retry once on same model with a corrective nudge
-            corrective = list(messages) + [{
+            corrective = list(active_messages) + [{
                 "role": "user",
                 "content": "You must respond by calling report_findings (or the required tool). Do not reply with plain text.",
             }]
             try:
-                client, is_gemini = _get_client(provider)
                 result = call_single_model(
                     client=client,
                     model=current_model,
@@ -450,6 +550,8 @@ def call_llm(
                     max_tokens=max_tokens,
                     is_gemini=is_gemini,
                 )
+                if is_gemini and active_messages is not messages:
+                    result = {**result, "restart_history": True}
                 return result
             except Exception as retry_err:
                 if logger:
@@ -466,8 +568,12 @@ def call_llm(
             
         except RateLimitError as e:
             retry_after = e.retry_after
+            if retry_after is None and is_per_minute_rate_limit(str(e), None):
+                # Gemini sometimes omits RetryInfo; wait one RPM window.
+                retry_after = min(60.0, TPM_RETRY_AFTER_MAX)
             can_wait = (
                 not e.is_daily
+                and not is_daily_rate_limit(str(e))
                 and is_per_minute_rate_limit(str(e), retry_after)
                 and retry_after is not None
                 and 0 < retry_after <= TPM_RETRY_AFTER_MAX
@@ -486,16 +592,21 @@ def call_llm(
                 time.sleep(wait_s)
                 try:
                     client, is_gemini = _get_client(provider)
+                    retry_messages = active_messages
+                    if is_gemini and _messages_need_gemini_restart(retry_messages):
+                        retry_messages = _truncate_to_task_messages(retry_messages)
                     result = call_single_model(
                         client=client,
                         model=current_model,
-                        messages=messages,
+                        messages=retry_messages,
                         agent_name=agent_name,
                         tools=tools,
                         temperature=temperature,
                         max_tokens=max_tokens,
                         is_gemini=is_gemini,
                     )
+                    if is_gemini and retry_messages is not messages:
+                        result = {**result, "restart_history": True}
                     return result
                 except RateLimitError as e2:
                     # Second failure: if still per-minute, fall through to next model
@@ -526,7 +637,7 @@ def call_llm(
                     last_error = e2
                     continue
             
-            # Daily limit or no short retry-after → circuit break
+            # Daily limit or unrecoverable rate limit → circuit break
             trip_circuit_breaker(
                 current_model,
                 "429 tokens_per_day" if (e.is_daily or is_daily_rate_limit(str(e))) else "429 rate_limit",
@@ -557,7 +668,7 @@ def call_llm(
             continue
         
         except ValueError as e:
-            if "API_KEY not set" in str(e):
+            if "API_KEY not set" in str(e) or "Gemini key or base URL missing" in str(e):
                 continue
             raise
     

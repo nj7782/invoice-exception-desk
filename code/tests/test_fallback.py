@@ -205,6 +205,19 @@ class TestRetryAfterParsing:
         assert parse_retry_after("retry_after:3.5") == 3.5
         assert parse_retry_after("Please try again in 7s") == 7.0
     
+    def test_parse_gemini_retry_delay(self):
+        from app.llm_client import parse_retry_after
+
+        gemini = (
+            "Error code: 429 - {'error': {'code': 429, 'status': 'RESOURCE_EXHAUSTED', "
+            "'details': [{'@type': 'type.googleapis.com/google.rpc.RetryInfo', "
+            "'retryDelay': '58s'}]}}"
+        )
+        assert parse_retry_after(gemini) == 58.0
+        assert parse_retry_after("retryDelay': '58.4s'") == 58.4
+        assert parse_retry_after("Please retry in 34.4s") == 34.4
+        assert parse_retry_after('retryDelay": "2500ms"') == 2.5
+
     def test_parse_retry_after_missing(self):
         from app.llm_client import parse_retry_after
         
@@ -220,9 +233,15 @@ class TestTPMVsTPDRateLimits:
         
         assert is_daily_rate_limit("429 tokens per day limit")
         assert is_daily_rate_limit("requests per day exceeded")
+        assert is_daily_rate_limit("quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier")
         assert is_per_minute_rate_limit("429 tokens per minute", retry_after=5.0)
         assert is_per_minute_rate_limit("Rate limit", retry_after=8.0)
+        assert is_per_minute_rate_limit("RESOURCE_EXHAUSTED", retry_after=58.0)
+        assert is_per_minute_rate_limit("GenerateRequestsPerMinutePerProjectPerModel-FreeTier")
         assert not is_per_minute_rate_limit("tokens per day", retry_after=8.0)
+        assert not is_per_minute_rate_limit(
+            "GenerateRequestsPerDayPerProjectPerModel-FreeTier", retry_after=58.0
+        )
     
     def test_tpm_waits_and_retries_same_model(self, tmp_path, monkeypatch):
         from app.logger import ModelCallLogger, set_logger
@@ -322,6 +341,102 @@ class TestTPMVsTPDRateLimits:
             )
         
         assert is_model_circuit_broken("tpd-model")
+
+    def test_gemini_rpm_58s_waits_without_circuit_break(self, tmp_path, monkeypatch):
+        from app.logger import ModelCallLogger, set_logger
+        from app.llm_client import (
+            reset_circuit_breaker, call_llm, RateLimitError, is_model_circuit_broken,
+            TPM_RETRY_AFTER_MAX,
+        )
+        import app.llm_client as llm_client
+
+        assert TPM_RETRY_AFTER_MAX >= 60.0
+        reset_circuit_breaker()
+
+        class TestLogger(ModelCallLogger):
+            def __init__(self):
+                self.trace_id = "test-gemini-rpm"
+                self.log_file = tmp_path / "test-gemini-rpm.jsonl"
+                self.call_count = 0
+
+        logger = TestLogger()
+        set_logger(logger)
+        slept = []
+        calls = {"n": 0}
+
+        def fake_call_single(*args, **kwargs):
+            calls["n"] += 1
+            model = kwargs.get("model") or args[1]
+            if model == "gemini-rpm" and calls["n"] == 1:
+                raise RateLimitError(
+                    "Error code: 429 - retryDelay': '58s' RESOURCE_EXHAUSTED",
+                    retry_after=58.0,
+                    is_daily=False,
+                )
+            return {"content": "ok", "tool_calls": [], "tokens_in": 1, "tokens_out": 1}
+
+        monkeypatch.setattr(llm_client, "call_single_model", fake_call_single)
+        monkeypatch.setattr(llm_client, "get_groq_client", lambda: MagicMock())
+        monkeypatch.setattr(llm_client, "GROQ_API_KEY", "test-key")
+        monkeypatch.setattr(llm_client, "GEMINI_API_KEY", None)
+        monkeypatch.setattr(llm_client, "FALLBACK_MODEL_1", "other-a")
+        monkeypatch.setattr(llm_client, "FALLBACK_MODEL_2", "other-b")
+        monkeypatch.setattr(llm_client.time, "sleep", lambda s: slept.append(s))
+
+        result = call_llm(
+            model="gemini-rpm",
+            messages=[{"role": "user", "content": "hi"}],
+            agent_name="test_agent",
+        )
+
+        assert result["content"] == "ok"
+        assert slept == [58.0]
+        assert calls["n"] == 2
+        assert not is_model_circuit_broken("gemini-rpm")
+        entries = [json.loads(line) for line in logger.log_file.read_text().strip().splitlines()]
+        waits = [e for e in entries if e.get("event") == "rate_limit_wait"]
+        assert waits and waits[0]["seconds"] == 58.0
+
+    def test_gemini_daily_quota_still_trips_breaker(self, tmp_path, monkeypatch):
+        from app.logger import ModelCallLogger, set_logger
+        from app.llm_client import (
+            reset_circuit_breaker, call_llm, RateLimitError,
+            ModelNotFoundError, is_model_circuit_broken,
+        )
+        import app.llm_client as llm_client
+
+        reset_circuit_breaker()
+        set_logger(ModelCallLogger("test-gemini-rpd"))
+        # Point logger file into tmp
+        from app.logger import get_logger
+        get_logger().log_file = tmp_path / "test-gemini-rpd.jsonl"
+
+        def fake_call_single(*args, **kwargs):
+            model = kwargs.get("model") or args[1]
+            if model == "gemini-rpd":
+                raise RateLimitError(
+                    "429 quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                    retry_after=58.0,
+                    is_daily=True,
+                )
+            raise ModelNotFoundError(f"Model {model} not found")
+
+        monkeypatch.setattr(llm_client, "call_single_model", fake_call_single)
+        monkeypatch.setattr(llm_client, "get_groq_client", lambda: MagicMock())
+        monkeypatch.setattr(llm_client, "GROQ_API_KEY", "test-key")
+        monkeypatch.setattr(llm_client, "GEMINI_API_KEY", None)
+        monkeypatch.setattr(llm_client, "FALLBACK_MODEL_1", "fb-a")
+        monkeypatch.setattr(llm_client, "FALLBACK_MODEL_2", "fb-b")
+        monkeypatch.setattr(llm_client.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("should not wait")))
+
+        with pytest.raises(Exception):
+            call_llm(
+                model="gemini-rpd",
+                messages=[{"role": "user", "content": "hi"}],
+                agent_name="test_agent",
+            )
+
+        assert is_model_circuit_broken("gemini-rpd")
 
 
 class TestGeminiToolCalling:

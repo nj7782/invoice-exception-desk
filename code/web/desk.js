@@ -78,7 +78,11 @@ function detail(r){
   const lines=r.items.map(i=>'<tr class="'+(x.lines.some(l=>l.line_id===i.line_id)?'flag':'')+'"><td>'+e(i.description)+'<small>'+e(i.item_code)+'</small></td><td>'+i.qty+'</td><td>'+money(i.unit_price)+'</td><td>'+i.gst_rate+'%</td><td>'+money(i.line_amount)+'</td></tr>').join('');
   const panels=[
     '<table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>GST</th><th>Net amount</th></tr></thead><tbody>'+lines+'</tbody></table>',
-    r.agents?Object.entries(labels).map(([key,name],i)=>'<div class="step"><code>0'+(i+1)+'</code>'+name+'<b>'+(r.agents.includes(key)?'Completed':'Skipped')+'</b></div>').join('')+'<p>Recorded deterministic run · '+e(x.case_id)+'</p>':'<p>Open the local run log for trace '+e(x.trace_id)+'.</p>',
+    r.agents?Object.entries(labels).map(([key,name],i)=>{
+      const ran=r.agents.includes(key);
+      const mode=ran?((r.agent_modes&&r.agent_modes[key])||'no model calls recorded'):'Not selected';
+      return '<div class="step"><code>0'+(i+1)+'</code><span>'+name+'<small>'+e(mode)+'</small></span><b>'+(ran?'Completed':'Skipped')+'</b></div>';
+    }).join('')+'<p>'+e(r.run_label||('Run · '+x.case_id))+'</p>':'<p>Open the local run log for trace '+e(x.trace_id)+'.</p>',
     '<h3>AP-POL §'+section+'</h3><p>'+e(message)+'</p><br><h3>Decision record</h3><p>'+e(x.reason_code)+' · '+e(x.trace_id)+'</p><p>Manager approval '+(x.needs_human?'required':'not required')+'</p>'
   ];
   const tabs=['Line items','Agent checks','Policy & trace'];

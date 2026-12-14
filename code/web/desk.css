@@ -73,6 +73,8 @@ code{font-size:11px;padding:3px 7px;border-radius:5px;background:#eef2f7;color:#
 .primary,.primary:hover{color:white;background:var(--blue);border-color:var(--blue)}
 .primary:hover{background:#183eac}
 .step{display:flex;gap:12px;padding:10px 0;align-items:center}
+.step span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.step small{color:#5a6b63;font-size:11px;font-weight:500}
 .step b{margin-left:auto;color:#12664c;font-size:12px}
 .empty{padding:32px;text-align:center}
 footer{display:flex;justify-content:space-between;margin:22px 0;color:#68758a;font-size:11px}
