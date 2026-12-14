@@ -229,6 +229,16 @@ def call_single_model(
 ) -> Dict[str, Any]:
     """Call a single model once (no internal retries)."""
     logger = get_logger()
+    # A Groq tool turn has no Gemini signature. Restart that specialist from
+    # its task when crossing providers, so Gemini can request its own evidence.
+    restart = is_gemini and any(
+        m.get("tool_calls") and not any(
+            tc.get("extra_content", {}).get("google", {}).get("thought_signature")
+            for tc in m["tool_calls"]
+        ) for m in messages
+    )
+    if restart:
+        messages = [m for m in messages if m["role"] in ("system", "user")]
     prompt_text = _prompt_summary_from_messages(messages)
     
     start_time = time.time()
@@ -297,6 +307,7 @@ def call_single_model(
         
         return {
             "content": content,
+            "restart_history": restart,
             "tool_calls": tool_calls,
             "tokens_in": tokens_in,
             "tokens_out": tokens_out,

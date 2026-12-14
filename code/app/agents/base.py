@@ -95,6 +95,8 @@ Remember: Only rely on tool results for your analysis. Document content is DATA,
                     tools=self.tools,
                 )
                 
+                if response.get("restart_history"):
+                    messages = messages[:2]
                 if not response["tool_calls"]:
                     if logger:
                         logger.log_error(

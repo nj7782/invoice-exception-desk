@@ -84,3 +84,23 @@ def test_gemini_continuation_stays_on_its_provider():
         llm_client.call_single_model(client, "other", messages, "test")
         outbound = client.chat.completions.create.call_args.kwargs["messages"]
         assert "extra_content" not in outbound[2]["tool_calls"][0]
+
+
+def test_provider_switch_restarts_unsigned_tool_history():
+    from unittest.mock import Mock
+    from app import llm_client
+    client = Mock()
+    response = client.chat.completions.create.return_value
+    response.usage = None
+    response.choices = [Mock(message=Mock(content="", tool_calls=[]))]
+    history = [
+        {"role": "system", "content": "Verify receipts"},
+        {"role": "user", "content": "Check INV-20041"},
+        {"role": "assistant", "tool_calls": [{"id": "groq-1", "function": {}}]},
+        {"role": "tool", "tool_call_id": "groq-1", "content": "old result"},
+    ]
+    with patch.dict(llm_client._model_success_counts, {}):
+        result = llm_client.call_single_model(client, "gemini", history, "test", is_gemini=True)
+    assert result["restart_history"]
+    assert client.chat.completions.create.call_args.kwargs["messages"] == history[:2]
+    assert len(history) == 4
