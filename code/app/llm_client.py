@@ -239,6 +239,15 @@ def call_single_model(
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        # Keep opaque Gemini continuation metadata on its own provider.
+        if not is_gemini and any(m.get("tool_calls") for m in messages):
+            kwargs["messages"] = [
+                {**m, "tool_calls": [
+                    {k: v for k, v in tc.items() if k != "extra_content"}
+                    for tc in m["tool_calls"]
+                ]} if m.get("tool_calls") else m
+                for m in messages
+            ]
         # Gemini OpenAI-compatible endpoint supports tools + tool_choice
         if tools:
             kwargs["tools"] = tools
@@ -264,6 +273,10 @@ def call_single_model(
                 "arguments": args,
             })
         
+            extra = getattr(tc, "extra_content", None)
+            if is_gemini and isinstance(extra, dict):
+                tool_calls[-1]["extra_content"] = extra
+
         tokens_in = response.usage.prompt_tokens if response.usage else None
         tokens_out = response.usage.completion_tokens if response.usage else None
         

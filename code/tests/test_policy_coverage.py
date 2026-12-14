@@ -60,3 +60,27 @@ def test_missing_specialist_evidence_blocks_payment():
     with patch.object(agent, "run_specialists", return_value=[]):
         result = agent.process_invoice("INV-21834", "UC1-S01", "test")
     assert result.decision == "escalate" and result.needs_human
+
+
+def test_gemini_continuation_stays_on_its_provider():
+    from unittest.mock import Mock
+    from openai.types.chat import ChatCompletionMessageToolCall
+    from app import llm_client
+    extra = {"google": {"thought_signature": "opaque-test-value"}}
+    raw = ChatCompletionMessageToolCall(id="call1", type="function", extra_content=extra,
+        function={"name": "report_findings", "arguments": '{"reason_codes":["DUPLICATE"],"citations":[]}'})
+    client = Mock()
+    response = client.chat.completions.create.return_value
+    response.usage = None
+    response.choices = [Mock(message=Mock(content="", tool_calls=[raw]))]
+    agent = OrchestratorAgent()
+    data = agent.gather_invoice_data("INV-21834")
+    def send(**kwargs):
+        return llm_client.call_single_model(client, is_gemini=True, **kwargs)
+    with patch("app.agents.base.call_llm", side_effect=send), patch.dict(llm_client._model_success_counts, {}):
+        agent.specialists["fraud_detector"].run_with_llm(data)
+        messages = client.chat.completions.create.call_args.kwargs["messages"]
+        assert messages[2]["tool_calls"][0]["extra_content"] == extra
+        llm_client.call_single_model(client, "other", messages, "test")
+        outbound = client.chat.completions.create.call_args.kwargs["messages"]
+        assert "extra_content" not in outbound[2]["tool_calls"][0]
