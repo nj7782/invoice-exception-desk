@@ -11,3 +11,5 @@ Automated checks include offline pytest, deterministic evaluation, and browser e
 ## Recording scope
 
 The original development took place in a cloud agent environment. Codex worked from a GitHub checkout. The private configuration was restored locally from the personalized starter archive during review, after some work had already been completed. The setup checker reported ALL SET but no prior recorded activity in this checkout. Neither this setup result nor the Git history establishes that the supplied editor hooks captured Grok or Codex sessions. No activity events were reconstructed. The starter hook files remain unchanged.
+
+OpenAI image generation produced the illustrated HLD and LLD slides from the routing logic and the UC1-S02 evidence.

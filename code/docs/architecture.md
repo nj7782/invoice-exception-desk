@@ -172,3 +172,9 @@ flowchart LR
 
     Input --> Data --> LLM --> Output
 ```
+
+## Walkthrough visuals
+
+![High-level routing and evidence sources](hld.png)
+
+![Line-level trace for INV-20041](lld.png)
