@@ -1,0 +1,11 @@
+# List every package your code imports, pinned to an exact version (name==version).
+# Python 3.12.
+
+groq==0.11.0
+openai==1.51.0
+httpx==0.27.2
+pydantic==2.9.2
+python-dotenv==1.0.1
+jsonschema==4.23.0
+streamlit==1.38.0
+pytest==8.3.3
