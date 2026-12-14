@@ -1,6 +1,7 @@
 """Local single-user approval desk and static demo exporter."""
 import json
 import sys
+from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
