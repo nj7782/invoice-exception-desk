@@ -1,0 +1,16 @@
+{
+  "case_id": "UC1-S19",
+  "decision": "hold",
+  "reason_code": [
+    "QTY_SHORT"
+  ],
+  "amount": {
+    "value": 321894.94,
+    "tolerance": 1
+  },
+  "must_cite": [
+    "INV-20220-L1",
+    "GRN-5112"
+  ],
+  "needs_human": true
+}

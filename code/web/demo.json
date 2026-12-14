@@ -1,0 +1,1827 @@
+[
+  {
+    "id": "INV-21834",
+    "vendor": "Kalyani Bearings Pvt Ltd",
+    "po": "PO-7855",
+    "date": "2026-09-26",
+    "status": "automatic",
+    "result": {
+      "case_id": "UC1-S01",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 23242.21,
+      "citations": [
+        "GRN-5801",
+        "PO-7855"
+      ],
+      "needs_human": false,
+      "trace_id": "demo-UC1-S01",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-21834-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2041",
+        "description": "Bumper mounting bracket (heavy duty)",
+        "qty": 47,
+        "unit_price": 288.78,
+        "gst_rate": 12,
+        "line_amount": 13572.66,
+        "gst_amount": 1628.72
+      },
+      {
+        "line_id": "INV-21834-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2038",
+        "description": "Piston ring set (heavy duty)",
+        "qty": 18,
+        "unit_price": 378.57,
+        "gst_rate": 18,
+        "line_amount": 6814.26,
+        "gst_amount": 1226.57
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20041",
+    "vendor": "Godavari Tooling Pvt Ltd",
+    "po": "PO-7896",
+    "date": "2026-09-28",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S02",
+      "decision": "hold",
+      "reason_code": "QTY_SHORT",
+      "amount": 1351706.41,
+      "citations": [
+        "GRN-5825",
+        "INV-20041-L2",
+        "PO-7896"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S02",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20041-L2",
+          "issues": [
+            "Line 2 (IT-2094): Quantity short - Invoiced 46, Received 40 (short by 6)"
+          ],
+          "details": {
+            "qty_invoiced": 46,
+            "qty_received": 40,
+            "qty_short": 6
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20041-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2133",
+        "description": "Fuel line connector (zinc plated)",
+        "qty": 60,
+        "unit_price": 8249.02,
+        "gst_rate": 28,
+        "line_amount": 494941.2,
+        "gst_amount": 138583.54
+      },
+      {
+        "line_id": "INV-20041-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2094",
+        "description": "Seat rail slider Type B",
+        "qty": 46,
+        "unit_price": 6849.43,
+        "gst_rate": 18,
+        "line_amount": 315073.78,
+        "gst_amount": 56713.28
+      },
+      {
+        "line_id": "INV-20041-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2106",
+        "description": "Steering tie-rod end Type C",
+        "qty": 33,
+        "unit_price": 8200.63,
+        "gst_rate": 28,
+        "line_amount": 270620.79,
+        "gst_amount": 75773.82
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-26894",
+    "vendor": "Swastik Precision Castings Pvt Ltd",
+    "po": "PO-7781",
+    "date": "2026-09-24",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S03",
+      "decision": "hold",
+      "reason_code": "GST_MISMATCH",
+      "amount": 212877.11,
+      "citations": [
+        "GRN-5741",
+        "PO-7781",
+        "INV-26894-L1"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S03",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-26894-L1",
+          "issues": [
+            "Line 1 (IT-2150): GST rate mismatch - Expected 18%, Invoiced 12%"
+          ],
+          "details": {
+            "expected_gst_rate": 18,
+            "invoiced_gst_rate": 12,
+            "line_gst_amount": 4600.36
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-26894-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2150",
+        "description": "Disc brake pad set (zinc plated)",
+        "qty": 17,
+        "unit_price": 2255.08,
+        "gst_rate": 12,
+        "line_amount": 38336.36,
+        "gst_amount": 4600.36
+      },
+      {
+        "line_id": "INV-26894-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2101",
+        "description": "Brake caliper bracket Type C",
+        "qty": 24,
+        "unit_price": 6000.72,
+        "gst_rate": 18,
+        "line_amount": 144017.28,
+        "gst_amount": 25923.11
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-24074",
+    "vendor": "Mahalaxmi Rubber Products Pvt Ltd",
+    "po": "PO-7752",
+    "date": "2026-09-24",
+    "status": "automatic",
+    "result": {
+      "case_id": "UC1-S04",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 63222.75,
+      "citations": [
+        "GRN-5706",
+        "AGR-3107",
+        "INV-24074-L2",
+        "PO-7752"
+      ],
+      "needs_human": false,
+      "trace_id": "demo-UC1-S04",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-24074-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2103",
+        "description": "Wheel hub bolt M12 Type C",
+        "qty": 44,
+        "unit_price": 381.01,
+        "gst_rate": 28,
+        "line_amount": 16764.44,
+        "gst_amount": 4694.04
+      },
+      {
+        "line_id": "INV-24074-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2017",
+        "description": "Exhaust flange gasket",
+        "qty": 45,
+        "unit_price": 627.89,
+        "gst_rate": 5,
+        "line_amount": 28255.05,
+        "gst_amount": 1412.75
+      },
+      {
+        "line_id": "INV-24074-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2046",
+        "description": "Coolant reservoir cap (heavy duty)",
+        "qty": 25,
+        "unit_price": 410.05,
+        "gst_rate": 18,
+        "line_amount": 10251.25,
+        "gst_amount": 1845.22
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-27967",
+    "vendor": "Sinhagad Fasteners Pvt Ltd",
+    "po": "PO-7897",
+    "date": "2026-09-28",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S05",
+      "decision": "hold",
+      "reason_code": "MISSING_GRN",
+      "amount": 353207.27,
+      "citations": [
+        "PO-7897"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S05",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-27967-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2025",
+        "description": "Disc brake pad set",
+        "qty": 23,
+        "unit_price": 8681.22,
+        "gst_rate": 5,
+        "line_amount": 199668.06,
+        "gst_amount": 9983.4
+      },
+      {
+        "line_id": "INV-27967-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2116",
+        "description": "Bumper mounting bracket Type C",
+        "qty": 19,
+        "unit_price": 7195.78,
+        "gst_rate": 5,
+        "line_amount": 136719.82,
+        "gst_amount": 6835.99
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20339",
+    "vendor": "Prerna Auto Electricals Pvt Ltd",
+    "po": "PO-7759",
+    "date": "2026-09-08",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S06",
+      "decision": "escalate",
+      "reason_code": "VENDOR_BLOCKED",
+      "amount": 681281.08,
+      "citations": [
+        "V-1025"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S06",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20339-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2092",
+        "description": "Exhaust flange gasket Type B",
+        "qty": 34,
+        "unit_price": 8148.03,
+        "gst_rate": 18,
+        "line_amount": 277033.02,
+        "gst_amount": 49865.94
+      },
+      {
+        "line_id": "INV-20339-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2054",
+        "description": "Radiator hose clamp (export grade)",
+        "qty": 55,
+        "unit_price": 4536.44,
+        "gst_rate": 5,
+        "line_amount": 249504.2,
+        "gst_amount": 12475.21
+      },
+      {
+        "line_id": "INV-20339-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2078",
+        "description": "Wheel hub bolt M12 Type B",
+        "qty": 18,
+        "unit_price": 4350.41,
+        "gst_rate": 18,
+        "line_amount": 78307.38,
+        "gst_amount": 14095.33
+      }
+    ],
+    "agents": [
+      "fraud_detector"
+    ]
+  },
+  {
+    "id": "INV-28774",
+    "vendor": "Sai Krupa Auto Electricals Pvt Ltd",
+    "po": "PO-7185",
+    "date": "2026-07-09",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S07",
+      "decision": "escalate",
+      "reason_code": "BANK_CHANGE_RISK",
+      "amount": 3990619.44,
+      "citations": [
+        "V-1045"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S07",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-28774-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2126",
+        "description": "Brake caliper bracket (zinc plated)",
+        "qty": 177,
+        "unit_price": 5805.59,
+        "gst_rate": 12,
+        "line_amount": 1027589.43,
+        "gst_amount": 123310.73
+      },
+      {
+        "line_id": "INV-28774-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2015",
+        "description": "Starter motor relay",
+        "qty": 164,
+        "unit_price": 3869.37,
+        "gst_rate": 5,
+        "line_amount": 634576.68,
+        "gst_amount": 31728.83
+      },
+      {
+        "line_id": "INV-28774-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2135",
+        "description": "Gear shift cable (zinc plated)",
+        "qty": 186,
+        "unit_price": 3021.32,
+        "gst_rate": 18,
+        "line_amount": 561965.52,
+        "gst_amount": 101153.79
+      },
+      {
+        "line_id": "INV-28774-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2022",
+        "description": "Timing belt tensioner",
+        "qty": 207,
+        "unit_price": 5142.1,
+        "gst_rate": 12,
+        "line_amount": 1064414.7,
+        "gst_amount": 127729.76
+      },
+      {
+        "line_id": "INV-28774-L5",
+        "line_no": 5,
+        "po_line_no": 5,
+        "item_code": "IT-2119",
+        "description": "Seat rail slider Type C",
+        "qty": 202,
+        "unit_price": 1500.0,
+        "gst_rate": 5,
+        "line_amount": 303000.0,
+        "gst_amount": 15150.0
+      }
+    ],
+    "agents": [
+      "fraud_detector"
+    ]
+  },
+  {
+    "id": "INV-27525",
+    "vendor": "Shivneri Fasteners Pvt Ltd",
+    "po": "PO-7150",
+    "date": "2026-07-08",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S08",
+      "decision": "hold",
+      "reason_code": "PRICE_VARIANCE",
+      "amount": 584516.51,
+      "citations": [
+        "GRN-5177",
+        "INV-27525-L1",
+        "PO-7150"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S08",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-27525-L1",
+          "issues": [
+            "Line 1 (IT-2095): Price variance 8.00% - Expected ₹5823.86, Invoiced ₹6289.77"
+          ],
+          "details": {
+            "expected_price": 5823.86,
+            "invoiced_price": 6289.77,
+            "price_diff_pct": 8.0,
+            "price_source": "po",
+            "agreement_id": null,
+            "po_price": 5823.86
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-27525-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2095",
+        "description": "Battery terminal clamp Type B",
+        "qty": 54,
+        "unit_price": 6289.77,
+        "gst_rate": 28,
+        "line_amount": 339647.58,
+        "gst_amount": 95101.32
+      },
+      {
+        "line_id": "INV-27525-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2027",
+        "description": "Clutch pressure plate (heavy duty)",
+        "qty": 17,
+        "unit_price": 1164.14,
+        "gst_rate": 12,
+        "line_amount": 19790.38,
+        "gst_amount": 2374.85
+      },
+      {
+        "line_id": "INV-27525-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2022",
+        "description": "Timing belt tensioner",
+        "qty": 26,
+        "unit_price": 4381.95,
+        "gst_rate": 12,
+        "line_amount": 113930.7,
+        "gst_amount": 13671.68
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-29304",
+    "vendor": "Godavari Fasteners Pvt Ltd",
+    "po": "PO-7014",
+    "date": "2026-06-07",
+    "status": "automatic",
+    "result": {
+      "case_id": "UC1-S09",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 409579.51,
+      "citations": [
+        "GRN-5005",
+        "PO-7014"
+      ],
+      "needs_human": false,
+      "trace_id": "demo-UC1-S09",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-29304-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2131",
+        "description": "Steering tie-rod end (zinc plated)",
+        "qty": 17,
+        "unit_price": 4990.92,
+        "gst_rate": 12,
+        "line_amount": 84845.64,
+        "gst_amount": 10181.48
+      },
+      {
+        "line_id": "INV-29304-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2073",
+        "description": "Spark plug boot (export grade)",
+        "qty": 25,
+        "unit_price": 222.71,
+        "gst_rate": 5,
+        "line_amount": 5567.75,
+        "gst_amount": 278.39
+      },
+      {
+        "line_id": "INV-29304-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2095",
+        "description": "Battery terminal clamp Type B",
+        "qty": 41,
+        "unit_price": 5882.36,
+        "gst_rate": 28,
+        "line_amount": 241176.76,
+        "gst_amount": 67529.49
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20813",
+    "vendor": "Venkatesh Engineering Works Pvt Ltd",
+    "po": "PO-7817",
+    "date": "2026-09-28",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S10",
+      "decision": "hold",
+      "reason_code": "PRICE_VARIANCE",
+      "amount": 86023.81,
+      "citations": [
+        "GRN-5802",
+        "INV-20813-L3",
+        "PO-7817"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S10",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20813-L3",
+          "issues": [
+            "Line 3 (IT-2143): Price variance 6.00% - Expected ₹450.62, Invoiced ₹477.66"
+          ],
+          "details": {
+            "expected_price": 450.62,
+            "invoiced_price": 477.66,
+            "price_diff_pct": 6.0,
+            "price_source": "po",
+            "agreement_id": null,
+            "po_price": 450.62
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20813-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2041",
+        "description": "Bumper mounting bracket (heavy duty)",
+        "qty": 37,
+        "unit_price": 279.83,
+        "gst_rate": 12,
+        "line_amount": 10353.71,
+        "gst_amount": 1242.45
+      },
+      {
+        "line_id": "INV-20813-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2121",
+        "description": "Coolant reservoir cap Type C",
+        "qty": 51,
+        "unit_price": 908.3,
+        "gst_rate": 12,
+        "line_amount": 46323.3,
+        "gst_amount": 5558.8
+      },
+      {
+        "line_id": "INV-20813-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2143",
+        "description": "Wiper linkage arm (zinc plated)",
+        "qty": 40,
+        "unit_price": 477.66,
+        "gst_rate": 18,
+        "line_amount": 19106.4,
+        "gst_amount": 3439.15
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-28126",
+    "vendor": "Ajanta Hydraulics Pvt Ltd",
+    "po": "PO-7423",
+    "date": "2026-09-24",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S11",
+      "decision": "escalate",
+      "reason_code": "DUPLICATE",
+      "amount": 29489.95,
+      "citations": [
+        "INV-20274"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S11",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-28126-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2103",
+        "description": "Wheel hub bolt M12 Type C",
+        "qty": 15,
+        "unit_price": 329.23,
+        "gst_rate": 28,
+        "line_amount": 4938.45,
+        "gst_amount": 1382.77
+      },
+      {
+        "line_id": "INV-28126-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2017",
+        "description": "Exhaust flange gasket",
+        "qty": 38,
+        "unit_price": 580.67,
+        "gst_rate": 5,
+        "line_amount": 22065.46,
+        "gst_amount": 1103.27
+      }
+    ],
+    "agents": [
+      "fraud_detector"
+    ]
+  },
+  {
+    "id": "INV-23146",
+    "vendor": "Indus Bearings Pvt Ltd",
+    "po": "PO-6915",
+    "date": "2026-09-22",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S12",
+      "decision": "escalate",
+      "reason_code": "UNKNOWN_PO",
+      "amount": 18606.0,
+      "citations": [
+        "PO-6915"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S12",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-23146-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2017",
+        "description": "Exhaust flange gasket",
+        "qty": 20,
+        "unit_price": 640.0,
+        "gst_rate": 5,
+        "line_amount": 12800.0,
+        "gst_amount": 640.0
+      },
+      {
+        "line_id": "INV-23146-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2119",
+        "description": "Seat rail slider Type C",
+        "qty": 12,
+        "unit_price": 410.0,
+        "gst_rate": 5,
+        "line_amount": 4920.0,
+        "gst_amount": 246.0
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20007",
+    "vendor": "Sinhagad Paints & Coatings Pvt Ltd",
+    "po": "PO-7540",
+    "date": "2026-08-12",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S13",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 1027808.65,
+      "citations": [
+        "GRN-5486",
+        "PO-7540"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S13",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20007-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2021",
+        "description": "Coolant reservoir cap",
+        "qty": 47,
+        "unit_price": 6088.67,
+        "gst_rate": 12,
+        "line_amount": 286167.49,
+        "gst_amount": 34340.1
+      },
+      {
+        "line_id": "INV-20007-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2093",
+        "description": "Wiper linkage arm Type B",
+        "qty": 35,
+        "unit_price": 4735.09,
+        "gst_rate": 18,
+        "line_amount": 165728.15,
+        "gst_amount": 29831.07
+      },
+      {
+        "line_id": "INV-20007-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2025",
+        "description": "Disc brake pad set",
+        "qty": 40,
+        "unit_price": 7950.08,
+        "gst_rate": 5,
+        "line_amount": 318003.2,
+        "gst_amount": 15900.16
+      },
+      {
+        "line_id": "INV-20007-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2012",
+        "description": "Alternator pulley",
+        "qty": 28,
+        "unit_price": 5670.87,
+        "gst_rate": 12,
+        "line_amount": 158784.36,
+        "gst_amount": 19054.12
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20008",
+    "vendor": "Godavari Hydraulics Pvt Ltd",
+    "po": "PO-7163",
+    "date": "2026-07-03",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S14",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 501912.64,
+      "citations": [
+        "GRN-5162",
+        "PO-7163"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S14",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20008-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2099",
+        "description": "Ball bearing 6204 Type B",
+        "qty": 30,
+        "unit_price": 2269.37,
+        "gst_rate": 18,
+        "line_amount": 68081.1,
+        "gst_amount": 12254.6
+      },
+      {
+        "line_id": "INV-20008-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2094",
+        "description": "Seat rail slider Type B",
+        "qty": 57,
+        "unit_price": 6267.87,
+        "gst_rate": 18,
+        "line_amount": 357268.59,
+        "gst_amount": 64308.35
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20039",
+    "vendor": "Kaveri Precision Castings Pvt Ltd",
+    "po": "PO-7232",
+    "date": "2026-07-14",
+    "status": "automatic",
+    "result": {
+      "case_id": "UC1-S15",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 344474.77,
+      "citations": [
+        "GRN-5240",
+        "PO-7232"
+      ],
+      "needs_human": false,
+      "trace_id": "demo-UC1-S15",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20039-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2088",
+        "description": "Piston ring set Type B",
+        "qty": 30,
+        "unit_price": 5487.55,
+        "gst_rate": 28,
+        "line_amount": 164626.5,
+        "gst_amount": 46095.42
+      },
+      {
+        "line_id": "INV-20039-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2114",
+        "description": "Valve cover gasket Type C",
+        "qty": 37,
+        "unit_price": 3063.51,
+        "gst_rate": 18,
+        "line_amount": 113349.87,
+        "gst_amount": 20402.98
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20048",
+    "vendor": "Akshay Rubber Products Pvt Ltd",
+    "po": "PO-7359",
+    "date": "2026-07-27",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S16",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 617565.04,
+      "citations": [
+        "GRN-5336",
+        "PO-7359"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S16",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20048-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2009",
+        "description": "Door hinge assembly",
+        "qty": 20,
+        "unit_price": 6819.85,
+        "gst_rate": 5,
+        "line_amount": 136397.0,
+        "gst_amount": 6819.85
+      },
+      {
+        "line_id": "INV-20048-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2133",
+        "description": "Fuel line connector (zinc plated)",
+        "qty": 42,
+        "unit_price": 8141.7,
+        "gst_rate": 28,
+        "line_amount": 341951.4,
+        "gst_amount": 95746.39
+      },
+      {
+        "line_id": "INV-20048-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2134",
+        "description": "Door hinge assembly (zinc plated)",
+        "qty": 23,
+        "unit_price": 1350.42,
+        "gst_rate": 18,
+        "line_amount": 31059.66,
+        "gst_amount": 5590.74
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20095",
+    "vendor": "Akshay Rubber Products Pvt Ltd",
+    "po": "PO-7601",
+    "date": "2026-08-29",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S17",
+      "decision": "hold",
+      "reason_code": "MISSING_GRN",
+      "amount": 660931.79,
+      "citations": [
+        "PO-7601"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S17",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20095-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2141",
+        "description": "Bumper mounting bracket (zinc plated)",
+        "qty": 19,
+        "unit_price": 168.6,
+        "gst_rate": 18,
+        "line_amount": 3203.4,
+        "gst_amount": 576.61
+      },
+      {
+        "line_id": "INV-20095-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2005",
+        "description": "Oil seal 45x62",
+        "qty": 14,
+        "unit_price": 4635.23,
+        "gst_rate": 12,
+        "line_amount": 64893.22,
+        "gst_amount": 7787.19
+      },
+      {
+        "line_id": "INV-20095-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2034",
+        "description": "Door hinge assembly (heavy duty)",
+        "qty": 51,
+        "unit_price": 7590.96,
+        "gst_rate": 5,
+        "line_amount": 387138.96,
+        "gst_amount": 19356.95
+      },
+      {
+        "line_id": "INV-20095-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2146",
+        "description": "Coolant reservoir cap (zinc plated)",
+        "qty": 23,
+        "unit_price": 2181.01,
+        "gst_rate": 12,
+        "line_amount": 50163.23,
+        "gst_amount": 6019.59
+      },
+      {
+        "line_id": "INV-20095-L5",
+        "line_no": 5,
+        "po_line_no": 5,
+        "item_code": "IT-2112",
+        "description": "Alternator pulley Type C",
+        "qty": 55,
+        "unit_price": 1876.62,
+        "gst_rate": 18,
+        "line_amount": 103214.1,
+        "gst_amount": 18578.54
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20116",
+    "vendor": "Rajgad Gaskets Pvt Ltd",
+    "po": "PO-7475",
+    "date": "2026-08-04",
+    "status": "automatic",
+    "result": {
+      "case_id": "UC1-S18",
+      "decision": "pay",
+      "reason_code": "CLEAN_MATCH",
+      "amount": 303792.5,
+      "citations": [
+        "GRN-5443",
+        "PO-7475"
+      ],
+      "needs_human": false,
+      "trace_id": "demo-UC1-S18",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20116-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2140",
+        "description": "Starter motor relay (zinc plated)",
+        "qty": 58,
+        "unit_price": 3892.56,
+        "gst_rate": 28,
+        "line_amount": 225768.48,
+        "gst_amount": 63215.17
+      },
+      {
+        "line_id": "INV-20116-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2143",
+        "description": "Wiper linkage arm (zinc plated)",
+        "qty": 27,
+        "unit_price": 464.81,
+        "gst_rate": 18,
+        "line_amount": 12549.87,
+        "gst_amount": 2258.98
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20220",
+    "vendor": "Navratna Wire Harness Pvt Ltd",
+    "po": "PO-7123",
+    "date": "2026-06-27",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S19",
+      "decision": "hold",
+      "reason_code": "QTY_SHORT",
+      "amount": 321894.94,
+      "citations": [
+        "GRN-5112",
+        "INV-20220-L1",
+        "PO-7123"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S19",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20220-L1",
+          "issues": [
+            "Line 1 (IT-2060): Quantity short - Invoiced 32, Received 28 (short by 4)"
+          ],
+          "details": {
+            "qty_invoiced": 32,
+            "qty_received": 28,
+            "qty_short": 4
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20220-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2060",
+        "description": "Gear shift cable (export grade)",
+        "qty": 32,
+        "unit_price": 8524.76,
+        "gst_rate": 18,
+        "line_amount": 272792.32,
+        "gst_amount": 49102.62
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20306",
+    "vendor": "Prerna Packaging Pvt Ltd",
+    "po": "PO-7420",
+    "date": "2026-07-31",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S20",
+      "decision": "hold",
+      "reason_code": "MISSING_GRN",
+      "amount": 4778371.31,
+      "citations": [
+        "PO-7420"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S20",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": []
+    },
+    "items": [
+      {
+        "line_id": "INV-20306-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2008",
+        "description": "Fuel line connector",
+        "qty": 280,
+        "unit_price": 7040.47,
+        "gst_rate": 12,
+        "line_amount": 1971331.6,
+        "gst_amount": 236559.79
+      },
+      {
+        "line_id": "INV-20306-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2055",
+        "description": "Oil seal 45x62 (export grade)",
+        "qty": 176,
+        "unit_price": 7860.77,
+        "gst_rate": 5,
+        "line_amount": 1383495.52,
+        "gst_amount": 69174.78
+      },
+      {
+        "line_id": "INV-20306-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2138",
+        "description": "Piston ring set (zinc plated)",
+        "qty": 241,
+        "unit_price": 3930.69,
+        "gst_rate": 18,
+        "line_amount": 947296.29,
+        "gst_amount": 170513.33
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20468",
+    "vendor": "Om Sai Fasteners Pvt Ltd",
+    "po": "PO-7020",
+    "date": "2026-06-16",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S21",
+      "decision": "hold",
+      "reason_code": "QTY_SHORT",
+      "amount": 2964080.29,
+      "citations": [
+        "GRN-5017",
+        "INV-20468-L1",
+        "PO-7020"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S21",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20468-L1",
+          "issues": [
+            "Line 1 (IT-2018): Quantity short - Invoiced 150, Received 149 (short by 1)"
+          ],
+          "details": {
+            "qty_invoiced": 150,
+            "qty_received": 149,
+            "qty_short": 1
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20468-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2018",
+        "description": "Wiper linkage arm",
+        "qty": 150,
+        "unit_price": 3073.29,
+        "gst_rate": 18,
+        "line_amount": 460993.5,
+        "gst_amount": 82978.83
+      },
+      {
+        "line_id": "INV-20468-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2058",
+        "description": "Fuel line connector (export grade)",
+        "qty": 292,
+        "unit_price": 1924.2,
+        "gst_rate": 5,
+        "line_amount": 561866.4,
+        "gst_amount": 28093.32
+      },
+      {
+        "line_id": "INV-20468-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2047",
+        "description": "Timing belt tensioner (heavy duty)",
+        "qty": 189,
+        "unit_price": 1635.56,
+        "gst_rate": 18,
+        "line_amount": 309120.84,
+        "gst_amount": 55641.75
+      },
+      {
+        "line_id": "INV-20468-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2145",
+        "description": "Battery terminal clamp (zinc plated)",
+        "qty": 243,
+        "unit_price": 3667.52,
+        "gst_rate": 18,
+        "line_amount": 891207.36,
+        "gst_amount": 160417.32
+      },
+      {
+        "line_id": "INV-20468-L5",
+        "line_no": 5,
+        "po_line_no": 5,
+        "item_code": "IT-2150",
+        "description": "Disc brake pad set (zinc plated)",
+        "qty": 167,
+        "unit_price": 2099.67,
+        "gst_rate": 18,
+        "line_amount": 350644.89,
+        "gst_amount": 63116.08
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20495",
+    "vendor": "Deccan Bearings Pvt Ltd",
+    "po": "PO-7838",
+    "date": "2026-09-25",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S22",
+      "decision": "hold",
+      "reason_code": "PRICE_VARIANCE",
+      "amount": 61703.1,
+      "citations": [
+        "GRN-5769",
+        "INV-20495-L4",
+        "PO-7838"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S22",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20495-L4",
+          "issues": [
+            "Line 4 (IT-2141): Price variance 3.00% - Expected ₹156.21, Invoiced ₹160.90"
+          ],
+          "details": {
+            "expected_price": 156.21,
+            "invoiced_price": 160.9,
+            "price_diff_pct": 3.0,
+            "price_source": "po",
+            "agreement_id": null,
+            "po_price": 156.21
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20495-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2103",
+        "description": "Wheel hub bolt M12 Type C",
+        "qty": 53,
+        "unit_price": 370.87,
+        "gst_rate": 28,
+        "line_amount": 19656.11,
+        "gst_amount": 5503.71
+      },
+      {
+        "line_id": "INV-20495-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2079",
+        "description": "Radiator hose clamp Type B",
+        "qty": 45,
+        "unit_price": 222.66,
+        "gst_rate": 18,
+        "line_amount": 10019.7,
+        "gst_amount": 1803.55
+      },
+      {
+        "line_id": "INV-20495-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2073",
+        "description": "Spark plug boot (export grade)",
+        "qty": 24,
+        "unit_price": 192.38,
+        "gst_rate": 5,
+        "line_amount": 4617.12,
+        "gst_amount": 230.86
+      },
+      {
+        "line_id": "INV-20495-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2141",
+        "description": "Bumper mounting bracket (zinc plated)",
+        "qty": 60,
+        "unit_price": 160.9,
+        "gst_rate": 18,
+        "line_amount": 9654.0,
+        "gst_amount": 1737.72
+      },
+      {
+        "line_id": "INV-20495-L5",
+        "line_no": 5,
+        "po_line_no": 5,
+        "item_code": "IT-2143",
+        "description": "Wiper linkage arm (zinc plated)",
+        "qty": 16,
+        "unit_price": 449.17,
+        "gst_rate": 18,
+        "line_amount": 7186.72,
+        "gst_amount": 1293.61
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20634",
+    "vendor": "Ajanta Bearings Pvt Ltd",
+    "po": "PO-7467",
+    "date": "2026-08-02",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S23",
+      "decision": "hold",
+      "reason_code": "GST_MISMATCH",
+      "amount": 1413894.33,
+      "citations": [
+        "GRN-5407",
+        "PO-7467",
+        "INV-20634-L5"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S23",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20634-L5",
+          "issues": [
+            "Line 5 (IT-2106): GST rate mismatch - Expected 28%, Invoiced 18%"
+          ],
+          "details": {
+            "expected_gst_rate": 28,
+            "invoiced_gst_rate": 18,
+            "line_gst_amount": 43893.13
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20634-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2060",
+        "description": "Gear shift cable (export grade)",
+        "qty": 58,
+        "unit_price": 7788.96,
+        "gst_rate": 18,
+        "line_amount": 451759.68,
+        "gst_amount": 81316.74
+      },
+      {
+        "line_id": "INV-20634-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2148",
+        "description": "Spark plug boot (zinc plated)",
+        "qty": 51,
+        "unit_price": 910.82,
+        "gst_rate": 18,
+        "line_amount": 46451.82,
+        "gst_amount": 8361.33
+      },
+      {
+        "line_id": "INV-20634-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2025",
+        "description": "Disc brake pad set",
+        "qty": 50,
+        "unit_price": 8225.22,
+        "gst_rate": 5,
+        "line_amount": 411261.0,
+        "gst_amount": 20563.05
+      },
+      {
+        "line_id": "INV-20634-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2139",
+        "description": "Valve cover gasket (zinc plated)",
+        "qty": 29,
+        "unit_price": 3110.37,
+        "gst_rate": 18,
+        "line_amount": 90200.73,
+        "gst_amount": 16236.13
+      },
+      {
+        "line_id": "INV-20634-L5",
+        "line_no": 5,
+        "po_line_no": 5,
+        "item_code": "IT-2106",
+        "description": "Steering tie-rod end Type C",
+        "qty": 34,
+        "unit_price": 7172.08,
+        "gst_rate": 18,
+        "line_amount": 243850.72,
+        "gst_amount": 43893.13
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20704",
+    "vendor": "Shreeji Polymers Pvt Ltd",
+    "po": "PO-7395",
+    "date": "2026-08-06",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S24",
+      "decision": "hold",
+      "reason_code": "GST_MISMATCH",
+      "amount": 538561.45,
+      "citations": [
+        "GRN-5432",
+        "PO-7395",
+        "INV-20704-L2"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S24",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20704-L2",
+          "issues": [
+            "Line 2 (IT-2132): GST rate mismatch - Expected 18%, Invoiced 12%"
+          ],
+          "details": {
+            "expected_gst_rate": 18,
+            "invoiced_gst_rate": 12,
+            "line_gst_amount": 9418.22
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20704-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2057",
+        "description": "Headlamp wiring loop (export grade)",
+        "qty": 13,
+        "unit_price": 8493.83,
+        "gst_rate": 18,
+        "line_amount": 110419.79,
+        "gst_amount": 19875.56
+      },
+      {
+        "line_id": "INV-20704-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2132",
+        "description": "Headlamp wiring loop (zinc plated)",
+        "qty": 37,
+        "unit_price": 2121.22,
+        "gst_rate": 12,
+        "line_amount": 78485.14,
+        "gst_amount": 9418.22
+      },
+      {
+        "line_id": "INV-20704-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2115",
+        "description": "Starter motor relay Type C",
+        "qty": 49,
+        "unit_price": 2309.99,
+        "gst_rate": 18,
+        "line_amount": 113189.51,
+        "gst_amount": 20374.11
+      },
+      {
+        "line_id": "INV-20704-L4",
+        "line_no": 4,
+        "po_line_no": 4,
+        "item_code": "IT-2043",
+        "description": "Wiper linkage arm (heavy duty)",
+        "qty": 34,
+        "unit_price": 4656.01,
+        "gst_rate": 18,
+        "line_amount": 158304.34,
+        "gst_amount": 28494.78
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  },
+  {
+    "id": "INV-20864",
+    "vendor": "Godavari Fasteners Pvt Ltd",
+    "po": "PO-7397",
+    "date": "2026-07-29",
+    "status": "pending",
+    "result": {
+      "case_id": "UC1-S25",
+      "decision": "hold",
+      "reason_code": "PRICE_VARIANCE",
+      "amount": 1605630.62,
+      "citations": [
+        "GRN-5393",
+        "INV-20864-L1",
+        "PO-7397"
+      ],
+      "needs_human": true,
+      "trace_id": "demo-UC1-S25",
+      "other_reasons": [
+        "deterministic_fallback"
+      ],
+      "lines": [
+        {
+          "line_id": "INV-20864-L1",
+          "issues": [
+            "Line 1 (IT-2138): Price variance 5.00% - Expected ₹3532.83, Invoiced ₹3709.47"
+          ],
+          "details": {
+            "expected_price": 3532.83,
+            "invoiced_price": 3709.47,
+            "price_diff_pct": 5.0,
+            "price_source": "po",
+            "agreement_id": null,
+            "po_price": 3532.83
+          }
+        }
+      ]
+    },
+    "items": [
+      {
+        "line_id": "INV-20864-L1",
+        "line_no": 1,
+        "po_line_no": 1,
+        "item_code": "IT-2138",
+        "description": "Piston ring set (zinc plated)",
+        "qty": 174,
+        "unit_price": 3709.47,
+        "gst_rate": 18,
+        "line_amount": 645447.78,
+        "gst_amount": 116180.6
+      },
+      {
+        "line_id": "INV-20864-L2",
+        "line_no": 2,
+        "po_line_no": 2,
+        "item_code": "IT-2016",
+        "description": "Bumper mounting bracket",
+        "qty": 171,
+        "unit_price": 1500.0,
+        "gst_rate": 18,
+        "line_amount": 256500.0,
+        "gst_amount": 46170.0
+      },
+      {
+        "line_id": "INV-20864-L3",
+        "line_no": 3,
+        "po_line_no": 3,
+        "item_code": "IT-2056",
+        "description": "Steering tie-rod end (export grade)",
+        "qty": 262,
+        "unit_price": 1844.78,
+        "gst_rate": 12,
+        "line_amount": 483332.36,
+        "gst_amount": 57999.88
+      }
+    ],
+    "agents": [
+      "fraud_detector",
+      "grn_quantity_checker",
+      "po_price_matcher",
+      "gst_validator"
+    ]
+  }
+]

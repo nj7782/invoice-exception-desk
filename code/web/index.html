@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-mode="demo">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kestrel · Invoice desk</title>
+<link rel="stylesheet" href="desk.css">
+<header><div class="wrap flex">
+<svg width="36" height="34" viewBox="0 0 40 34" aria-hidden="true"><path fill="#ff9f58" d="M0 1h12l15 19-6 8zM16 1h24L29 16z"/><path fill="#ff7139" d="m16 1 10 6 14-6-11 15zM11 19l10 12H1z"/></svg>
+<strong>Kestrel</strong><span class="divider">Accounts payable</span><span class="push mode" id="mode">Demo workspace</span><button id="reset">Reset demo</button>
+</div></header>
+<main class="wrap">
+<div class="flex top"><h1>Invoice desk</h1><span id="scope"></span></div>
+<div id="metrics"></div>
+<div class="layout">
+<section class="queue">
+<div class="tools"><div class="flex"><h2>Review queue</h2><span class="push" id="count"></span></div>
+<div class="flex"><label><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" placeholder="Search vendor or invoice" aria-label="Search vendor or invoice"></label>
+<select id="filter" aria-label="Filter decisions"><option value="">All types</option><option value="hold">Hold</option><option value="escalate">Escalate</option><option value="pay">Pay</option></select></div></div>
+<div id="rows"></div></section>
+<section id="detail" aria-label="Invoice details"><p>Loading invoices…</p></section>
+</div>
+<footer>KESTREL AUTO COMPONENTS &nbsp; / &nbsp; AP POLICY 4.2 <a href="https://github.com/nj7782/invoice-exception-desk/tree/main/code">View source ↗</a></footer>
+</main>
+<dialog><form method="dialog"><h2 id="question"></h2><p id="explain"></p><div class="flex"><button value="cancel" class="push">Cancel</button><button class="primary" value="yes">Confirm</button></div></form></dialog>
+<div id="notice" role="status"></div>
+<script src="desk.js"></script>
+</html>

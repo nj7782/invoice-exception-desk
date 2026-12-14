@@ -1,7 +1,7 @@
 {
-  "cases": 10,
+  "cases": 25,
   "score": 100.0,
-  "mode": "llm",
+  "mode": "deterministic",
   "models": {
     "orchestrator": "openai/gpt-oss-120b",
     "specialist": "qwen/qwen3.8-27b",
@@ -9,11 +9,7 @@
     "fallback_2": "openai/gpt-oss-120b",
     "gemini": "gemini-3.5-flash-lite"
   },
-  "models_used": {
-    "openai/gpt-oss-120b": 75,
-    "qwen/qwen3.8-27b": 1,
-    "openai/gpt-oss-20b": 1
-  },
+  "models_used": {},
   "per_case": [
     {
       "case_id": "UC1-S01",
@@ -118,6 +114,170 @@
     },
     {
       "case_id": "UC1-S10",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S11",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector"
+      ],
+      "specialists_skipped": [
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ]
+    },
+    {
+      "case_id": "UC1-S12",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S13",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S14",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S15",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S16",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S17",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S18",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S19",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S20",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S21",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S22",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S23",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S24",
+      "score": 1.0,
+      "specialists_run": [
+        "fraud_detector",
+        "grn_quantity_checker",
+        "po_price_matcher",
+        "gst_validator"
+      ],
+      "specialists_skipped": []
+    },
+    {
+      "case_id": "UC1-S25",
       "score": 1.0,
       "specialists_run": [
         "fraud_detector",

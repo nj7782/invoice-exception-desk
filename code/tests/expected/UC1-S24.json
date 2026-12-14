@@ -1,0 +1,15 @@
+{
+  "case_id": "UC1-S24",
+  "decision": "hold",
+  "reason_code": [
+    "GST_MISMATCH"
+  ],
+  "amount": {
+    "value": 538561.45,
+    "tolerance": 1
+  },
+  "must_cite": [
+    "INV-20704-L2"
+  ],
+  "needs_human": true
+}

@@ -10,9 +10,9 @@ REPO_DIR = CODE_DIR.parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", REPO_DIR))
 
 GROQ_API_KEY: Optional[str] = os.environ.get("GROQ_API_KEY")
-GROQ_BASE_URL: str = os.environ.get("GROQ_BASE_URL", "https://api.groq.com")
+GROQ_BASE_URL: str = os.environ.get("GROQ_BASE_URL", "")
 GEMINI_API_KEY: Optional[str] = os.environ.get("GEMINI_API_KEY")
-GEMINI_BASE_URL: str = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com")
+GEMINI_BASE_URL: str = os.environ.get("GEMINI_BASE_URL", "")
 
 ORCHESTRATOR_MODEL = os.environ.get("ORCHESTRATOR_MODEL", "openai/gpt-oss-120b")
 SPECIALIST_MODEL = os.environ.get("SPECIALIST_MODEL", "qwen/qwen3.8-27b")

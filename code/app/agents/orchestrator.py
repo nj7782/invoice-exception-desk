@@ -359,6 +359,17 @@ Call select_specialists with run_fraud=true always, and others based on po_exist
             self.deterministic_fallback = True
             plan = self.plan_specialists_deterministic(invoice_data)
         
+        # A model may propose a subset, but cannot waive AP-POL §§3–6.
+        # A blocking fraud result still stops downstream work in run_specialists.
+        required = self.plan_specialists_deterministic(invoice_data)
+        if plan.specialists_to_run != required.specialists_to_run:
+            if logger:
+                logger.log_error(self.name, "Incomplete or invalid specialist plan", {
+                    "proposed": plan.specialists_to_run, "required": required.specialists_to_run
+                })
+            plan = required
+        missing_data = not invoice_data["vendor"] or not invoice_data["invoice_lines"]
+
         use_llm_for_specialists = self.use_llm and not self.deterministic_fallback
         
         specialist_results = self.run_specialists(
@@ -367,6 +378,12 @@ Call select_specialists with run_fraud=true always, and others based on po_exist
             use_llm=use_llm_for_specialists,
         )
         
+        if logger:
+            logger.log_tool_result(self.name, "execution_plan", json.dumps({
+                "planned": plan.specialists_to_run,
+                "completed": self.specialists_run,
+                "skipped": self.specialists_skipped,
+            }))
         result = self.aggregate_results(invoice_data, specialist_results, plan)
         result.case_id = case_id
         result.trace_id = trace_id
@@ -385,8 +402,6 @@ Call select_specialists with run_fraud=true always, and others based on po_exist
             had_errors=self.had_errors,
             missing_data=missing_data,
         )
-        
-        result = final_policy_check(result)
         
         return result
     

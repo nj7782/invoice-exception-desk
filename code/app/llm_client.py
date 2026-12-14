@@ -93,13 +93,13 @@ def get_groq_client():
     if not GROQ_API_KEY:
         raise ValueError("GROQ_API_KEY not set")
     from groq import Groq
-    return Groq(api_key=GROQ_API_KEY, base_url=GROQ_BASE_URL, timeout=CALL_TIMEOUT_SECONDS)
+    return Groq(api_key=GROQ_API_KEY, base_url=GROQ_BASE_URL or None, timeout=CALL_TIMEOUT_SECONDS)
 
 
 def get_gemini_client():
     """Get a Gemini client via OpenAI-compatible interface."""
-    if not GEMINI_API_KEY:
-        raise ValueError("GEMINI_API_KEY not set")
+    if not GEMINI_API_KEY or not GEMINI_BASE_URL:
+        raise ValueError("Gemini key or base URL missing")
     import httpx
     from openai import OpenAI
     return OpenAI(
