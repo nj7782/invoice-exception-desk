@@ -206,6 +206,14 @@ The expanded suite has 25 distinct invoice IDs covering all nine reason codes. S
 - [25-case offline evaluation](tests/score.json) scored 100% in deterministic mode.
 - [Original ten-case model run](docs/initial-llm-score.json) is historical evidence from the initial branch.
 
+### What happened under model quotas
+
+The first [provider-enabled trial](docs/live-score.json) scored 91.2%. Seven clean invoices were escalated after a planning outage. The recovery path now runs all required checks and distinguishes missing evidence from an unavailable planner.
+
+The [mixed-mode retest at 8305b04](docs/live-retest.json) scored 100%. S01 and S02 recorded nine and seven successful calls respectively. The other 23 cases used rules alone after provider limits. No case was verified as fully model-driven. The retest covers the planner fix and Gemini metadata preservation. The later change to restart unsigned tool histories when switching providers was covered separately by a mocked regression test.
+
+For each case, `successful_model_calls` counts API responses, while `deterministic_plan` indicates whether the planner used the rules path. Specialist-level fallback can still occur after a model plan.
+
 Running `python -m app eval --cases tests/cases --auto-approve` overwrites the current score. Check the mode and model counters before comparing scores. The five supplied sample invoices are included. These scores do not estimate hidden-case accuracy.
 
 ### Unit Tests
