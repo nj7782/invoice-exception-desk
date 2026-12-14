@@ -76,48 +76,9 @@ DATA_DIR=.. python -m app approve --invoice INV-20339 --action approve
 
 ## Design
 
-### Architecture Overview
+### Architecture overview
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        ORCHESTRATOR AGENT                        │
-│  - Uses LLM to plan which specialists to run                     │
-│  - Calls tools to gather invoice data                            │
-│  - Aggregates results with deterministic guardrails              │
-└───────────────────────────┬─────────────────────────────────────┘
-                            │
-        ┌───────────────────┼───────────────────┐
-        │                   │                   │
-        ▼                   ▼                   ▼
-┌───────────────┐  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐
-│ FRAUD         │  │ GRN QUANTITY  │  │ PO PRICE      │  │ GST           │
-│ DETECTOR      │  │ CHECKER       │  │ MATCHER       │  │ VALIDATOR     │
-│               │  │               │  │               │  │               │
-│ LLM + Tools   │  │ LLM + Tools   │  │ LLM + Tools   │  │ LLM + Tools   │
-│ - Duplicates  │  │ - GRN exists  │  │ - Price ±2%   │  │ - GST rates   │
-│ - Blocked     │  │ - Qty match   │  │ - Agreements  │  │ - GST totals  │
-│ - Bank risk   │  │               │  │               │  │               │
-└───────┬───────┘  └───────┬───────┘  └───────┬───────┘  └───────┬───────┘
-        │                   │                   │                   │
-        └───────────────────┼───────────────────┘
-                            ▼
-                    ┌───────────────┐
-                    │  DETERMINISTIC │
-                    │   GUARDRAILS   │
-                    │               │
-                    │ - Policy rules │
-                    │ - Safe defaults│
-                    │ - Approval chk │
-                    └───────────────┘
-                            │
-                            ▼
-                    ┌───────────────┐
-                    │  MOCK SYSTEM   │
-                    │               │
-                    │ - ERP status   │
-                    │ - Vendor email │
-                    └───────────────┘
-```
+![System architecture and invoice-level decision trace](docs/invoice-flow.png)
 
 ### Agents Get Data Only Through Tools
 
