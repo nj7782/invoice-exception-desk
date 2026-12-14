@@ -1,49 +1,13 @@
-# How I used AI coding tools
+# AI assistance and verification
 
-## AI Tools Used
+Grok Bot and its cloud coding agent generated the initial Python implementation, tests, architecture and documentation under candidate direction. The candidate requested an independent review from OpenAI Codex and asked it to implement the improvements, including a frontend and deployment. Grok Bot was also asked to evaluate the revised branch with the configured model providers and prepare a narrated walkthrough.
 
-This implementation was generated with an **AI coding agent (Grok Build cloud agent)** directed by the candidate. The entire codebase was developed through iterative prompting and refinement of the AI assistant.
+## What changed after review
 
-### Tools Used
+Codex reproduced an unsafe payment recommendation on INV-20041 by mocking a plan without a goods receipt check. It added required-plan validation, evidence checks and bounded retries, fixed an escalation override, expanded evaluation fixtures and built the approval interface. The new fixtures use source records from the pack. Cases 01–05 reuse supplied invoices. Cases 11–25 include an already-paid duplicate, a missing PO and additional quantity, tax, price, receipt and threshold examples.
 
-1. **Grok Build Cloud Agent** (Primary)
-   - Used for: Architecture design, code generation, debugging, documentation
-   - Model: Claude-based AI assistant
-   - All code was generated through conversational prompts
+Automated checks include offline pytest, deterministic evaluation, and browser exercises of local and simulated decisions. Scores reflect the stated execution mode. A live model run may include fallback.
 
-### What the AI Generated
+## Recording scope
 
-- Complete multi-agent architecture with orchestrator and 4 specialists
-- Database tools with read-only SQLite access
-- Document parsing for vendor agreements and emails
-- Security layer (input validation, path traversal prevention, secret redaction)
-- Reliability features (fallback chain, guardrails, safe defaults)
-- Test suite (10 functional test cases + 46 unit tests)
-- Documentation (README, architecture diagrams)
-
-### What I Reviewed and Verified
-
-- Correctness of AP policy implementation against `docs/ap_policy.md`
-- Database schema understanding and query correctness
-- Security hardening (read-only DB, parameterized queries, injection defense)
-- Test case correctness by manually verifying against data
-- Fallback and error handling logic
-
-### Prompts Used
-
-The development followed this sequence:
-1. "Read the requirements and understand the data structure"
-2. "Build a multi-agent system with orchestrator and specialists"
-3. "Add security features: read-only DB, input validation, injection defense"
-4. "Add reliability: fallback chain, guardrails, safe defaults"
-5. "Create test cases including one for prompt injection"
-6. "Document everything in README"
-
-### Understanding Verification
-
-I can explain:
-- Why each specialist agent exists and what it checks
-- How the decision flow works (reason code priority, decision mapping)
-- Why deterministic guardrails are needed even with LLM planning
-- How the injection defense works (delimiters + data-only treatment)
-- The fallback chain logic and retry budget
+The original development took place in a cloud agent environment. Codex worked from a GitHub checkout. The private configuration was restored locally from the personalized starter archive during review, after some work had already been completed. The setup checker reported ALL SET but no prior recorded activity in this checkout. Neither this setup result nor the Git history establishes that the supplied editor hooks captured Grok or Codex sessions. No activity events were reconstructed. The starter hook files remain unchanged.

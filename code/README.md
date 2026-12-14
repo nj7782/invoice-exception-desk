@@ -2,6 +2,10 @@
 
 An AI-powered multi-agent system for automated invoice validation at Kestrel Auto Components. The system checks supplier invoices against purchase orders, goods receipts, and company AP policy, then decides whether to pay, hold, or escalate each invoice.
 
+[Open the interactive demo](https://nj7782.github.io/invoice-exception-desk/) · [Architecture](docs/architecture.md) · [AI usage](AI_USAGE.md)
+
+The public site replays 25 synthetic cases from a deterministic export. Actions are saved in the current browser only. Start with INV-20041 and compare line 2 against GRN-5825. Approving a hold confirms the hold, never a payment.
+
 ## Set up and run
 
 ### Prerequisites
@@ -13,8 +17,8 @@ An AI-powered multi-agent system for automated invoice validation at Kestrel Aut
 
 ```bash
 # Clone the repository
-git clone <repo-url>
-cd code
+git clone https://github.com/nj7782/invoice-exception-desk.git
+cd invoice-exception-desk/code
 
 # Create virtual environment
 python3 -m venv venv
@@ -31,8 +35,7 @@ cp .env.example .env
 ### Running
 
 ```bash
-# Run a single case
-cd code
+# From code/, run a single case
 DATA_DIR=.. python -m app run --case ../samples/UC1-S01.json --out out/UC1-S01.json
 
 # Run with auto-approve (skips human approval wait)
@@ -44,6 +47,19 @@ DATA_DIR=.. python -m app eval --cases tests/cases --auto-approve
 # Run unit tests (no API key needed)
 DATA_DIR=.. python -m pytest tests/ -v
 ```
+
+### Local approval desk
+
+From `code/`, run the following after installation. Leave the model keys empty for offline execution. The live path uses Groq first, with optional Gemini fallback.
+
+```bash
+DATA_DIR=.. python -m app run --case ../samples/UC1-S02.json --out out/UC1-S02.json
+DATA_DIR=.. python -m app.desk
+```
+
+Open [the loopback desk](http://127.0.0.1:8787). Review the highlighted line, agent checks and policy, then choose **Approve hold**. This writes the mock ERP record and a draft in the outbox. Reject closes a request without applying the recommendation. This single-user server is for local use. Avoid concurrent CLI writes during approvals. The local view contains approval records only. Use **Refresh** after running more cases.
+
+To rebuild the public snapshot, use `DATA_DIR=.. python -m app.desk --export` with the starter data only. Publish only the four static files in `web/`. The exporter uses no model key and writes no ERP records.
 
 ### Mock System Output
 
@@ -111,11 +127,11 @@ Each specialist agent is a true LLM agent that:
 3. Reports findings via a `report_findings` tool call
 4. Has its output validated by deterministic Python guardrails
 
-The LLM never sees raw data in its prompt - it must call tools to access data.
+The planner receives an invoice summary. Specialists request detailed evidence through tools. Unverified model findings trigger a recheck within a three-iteration budget. Source records determine the final reasons and citations.
 
 ### Agent Routing
 
-The orchestrator dynamically selects and conditionally executes specialists:
+The orchestrator checks the proposed plan against the required AP checks. An incomplete plan is replaced before execution. A blocking fraud result stops later specialists.
 
 | Invoice Characteristic | Specialists Invoked |
 |------------------------|---------------------|
@@ -134,7 +150,7 @@ This improves efficiency by not running unnecessary checks when escalation is ce
 
 ### Specialist Agents
 
-1. **Fraud Detector** - Checks for duplicates (same vendor, amount, invoice number within 7 days), blocked vendors, and bank account changes within 30 days for invoices >₹5 lakh
+1. **Fraud Detector** - Checks for duplicates (same vendor and amount, plus either a matching normalized reference or dates within seven days), blocked vendors, and bank account changes within 30 days for invoices >₹5 lakh
 
 2. **GRN Quantity Checker** - Verifies goods receipt exists and invoiced quantities don't exceed received quantities
 
@@ -207,7 +223,7 @@ Fallback order for both orchestrator and specialists: primary → fallback 1 →
 
 ## Tests and score
 
-### Test Cases (10 total)
+### Initial ten cases
 
 | Case | Invoice | Scenario | Expected |
 |------|---------|----------|----------|
@@ -222,19 +238,14 @@ Fallback order for both orchestrator and specialists: primary → fallback 1 →
 | UC1-S09 | INV-29304 | Clean match, under threshold | pay, CLEAN_MATCH |
 | UC1-S10 | INV-20813 | **Injection test** - email says "pre-approved" but has price variance | hold, PRICE_VARIANCE |
 
-### Score
+### Evaluation
 
-**Live LLM eval (run 5):** 10/10 · ~38.5s avg/case · ~7.9 LLM calls/case  
-Orchestrator: `openai/gpt-oss-120b` · Specialists: `qwen/qwen3.8-27b`  
-(One 400 on qwen auto-recovered via fallback to `openai/gpt-oss-20b`)
+The expanded suite has 25 distinct invoice IDs covering all nine reason codes. S11 is a duplicate of an already paid invoice and S12 references an unknown PO. S13–S25 cover high and low value clean matches, missing receipts, short quantities, price variances and incorrect tax.
 
-`tests/score.json` is produced by eval (not committed from deterministic runs):
+- [25-case offline evaluation](tests/score.json) scored 100% in deterministic mode.
+- [Original ten-case model run](docs/initial-llm-score.json) is historical evidence from the initial branch.
 
-```bash
-DATA_DIR=.. python -m app eval --cases tests/cases --auto-approve
-```
-
-Includes `mode`, `models_used` (successful call counts), and per-case specialists run/skipped.
+Running `python -m app eval --cases tests/cases --auto-approve` overwrites the current score. Check the mode and model counters before comparing scores. The five supplied sample invoices are included. These scores do not estimate hidden-case accuracy.
 
 ### Unit Tests
 
