@@ -15,15 +15,19 @@ HOST = "127.0.0.1:8787"
 
 def present(invoice_id, result, status):
     data = OrchestratorAgent(False).gather_invoice_data(invoice_id)
+    if not data:
+        return dict(agents=None, id=invoice_id, vendor="Source record unavailable",
+                    po="unavailable", date="", status=status, result=result, items=[])
     invoice = data["invoice"]
+    vendor_name = data["vendor"].name if data["vendor"] else invoice.vendor_id
     agents = None
     trace = Path(result["trace_id"]).name
     for entry in erp._read_jsonl(LOG_DIR / f"{trace}.jsonl"):
         if entry.get("tool_name") == "execution_plan":
             agents = json.loads(entry["result"])["completed"]
-    return dict(agents=agents, id=invoice_id, vendor=data["vendor"].name, po=invoice.po_id,
+    return dict(id=invoice_id, vendor=vendor_name, po=invoice.po_id,
                 date=invoice.invoice_date, status=status, result=result,
-                items=[line.model_dump() for line in data["invoice_lines"]])
+                items=[line.model_dump() for line in data["invoice_lines"]], agents=agents)
 
 
 def export():

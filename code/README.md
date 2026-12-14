@@ -145,7 +145,7 @@ Tool errors return structured error responses to agents rather than crashing.
 | Agent | Model | Rationale |
 |-------|-------|-----------|
 | Orchestrator | `openai/gpt-oss-120b` | Larger model for planning |
-| Specialists | `qwen/qwen3.8-27b` | Better tool calling, lower rate limits |
+| Specialists | `qwen/qwen3.8-27b` | Separate tool-calling model to distribute request load |
 | Fallback 1 | `openai/gpt-oss-20b` | Alternative if specialist fails |
 | Fallback 2 | `openai/gpt-oss-120b` | Falls back to larger model |
 | Final fallback | `gemini-3.5-flash-lite` | Used when `GEMINI_API_KEY` is set and Groq models fail/rate-limit (tools supported via OpenAI-compatible API) |
@@ -180,7 +180,7 @@ Fallback order for both orchestrator and specialists: primary → fallback 1 →
 - 404/model_not_found → circuit break, log `model_fallback`, try next
 - 400/tool_parse_error → circuit break, log `model_fallback`, try next
 - 429/rate_limit → honor Retry-After if <5s, else circuit break and fall back
-- All models fail → deterministic-only mode (never auto-pay)
+- All models fail → deterministic checks apply the same approval thresholds. A verified clean match at or below ₹5 lakh can still clear automatically.
 
 ## Tests and score
 
