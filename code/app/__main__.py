@@ -239,7 +239,8 @@ def cmd_eval(args) -> None:
         set_current_case_id(case_id)
         
         orchestrator = OrchestratorAgent(use_llm=use_llm)
-        
+        calls_before = sum(get_model_success_counts().values())
+
         try:
             result = orchestrator.process_invoice(invoice_id, case_id, trace_id)
             exec_summary = orchestrator.get_execution_summary()
@@ -276,6 +277,8 @@ def cmd_eval(args) -> None:
         per_case.append({
             "case_id": case_id,
             "score": case_score,
+            "successful_model_calls": sum(get_model_success_counts().values()) - calls_before,
+            "deterministic_plan": exec_summary["deterministic_fallback"],
             "specialists_run": exec_summary["specialists_run"],
             "specialists_skipped": exec_summary["specialists_skipped"],
         })

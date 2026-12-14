@@ -157,7 +157,8 @@ Call select_specialists with run_fraud=true always, and others based on po_exist
             logger = get_logger()
             if logger:
                 logger.log_error(self.name, f"LLM planning failed: {str(e)}")
-            self.had_errors = True
+            # Losing the planner is recoverable. The full rules path must still
+            # establish every required check before a clean match is accepted.
             self.deterministic_fallback = True
             return self.plan_specialists_deterministic(invoice_data)
     
@@ -385,6 +386,10 @@ Call select_specialists with run_fraud=true always, and others based on po_exist
                 "skipped": self.specialists_skipped,
             }))
         result = self.aggregate_results(invoice_data, specialist_results, plan)
+        if result.decision == "pay":
+            completed = {r.specialist for r in specialist_results}
+            if completed != set(required.specialists_to_run):
+                self.had_errors = True
         result.case_id = case_id
         result.trace_id = trace_id
         
