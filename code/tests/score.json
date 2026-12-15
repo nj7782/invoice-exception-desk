@@ -1,7 +1,7 @@
 {
   "cases": 25,
   "score": 100.0,
-  "mode": "deterministic",
+  "mode": "llm",
   "models": {
     "orchestrator": "openai/gpt-oss-120b",
     "specialist": "qwen/qwen3.8-27b",
@@ -9,13 +9,17 @@
     "fallback_2": "openai/gpt-oss-120b",
     "gemini": "gemini-3.5-flash-lite"
   },
-  "models_used": {},
+  "models_used": {
+    "openai/gpt-oss-120b": 32,
+    "qwen/qwen3.8-27b": 96,
+    "openai/gpt-oss-20b": 97
+  },
   "per_case": [
     {
       "case_id": "UC1-S01",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -27,8 +31,8 @@
     {
       "case_id": "UC1-S02",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -40,8 +44,8 @@
     {
       "case_id": "UC1-S03",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 9,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -53,8 +57,8 @@
     {
       "case_id": "UC1-S04",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -66,8 +70,8 @@
     {
       "case_id": "UC1-S05",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -79,8 +83,8 @@
     {
       "case_id": "UC1-S06",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 4,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector"
       ],
@@ -93,8 +97,8 @@
     {
       "case_id": "UC1-S07",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 4,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector"
       ],
@@ -107,8 +111,8 @@
     {
       "case_id": "UC1-S08",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -120,8 +124,8 @@
     {
       "case_id": "UC1-S09",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -133,8 +137,8 @@
     {
       "case_id": "UC1-S10",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -146,8 +150,8 @@
     {
       "case_id": "UC1-S11",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 4,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector"
       ],
@@ -160,8 +164,8 @@
     {
       "case_id": "UC1-S12",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 6,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "gst_validator"
@@ -171,8 +175,8 @@
     {
       "case_id": "UC1-S13",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -184,8 +188,8 @@
     {
       "case_id": "UC1-S14",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -197,8 +201,8 @@
     {
       "case_id": "UC1-S15",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -210,8 +214,8 @@
     {
       "case_id": "UC1-S16",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -223,8 +227,8 @@
     {
       "case_id": "UC1-S17",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -236,8 +240,8 @@
     {
       "case_id": "UC1-S18",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -249,8 +253,8 @@
     {
       "case_id": "UC1-S19",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -262,8 +266,8 @@
     {
       "case_id": "UC1-S20",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -275,8 +279,8 @@
     {
       "case_id": "UC1-S21",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -288,8 +292,8 @@
     {
       "case_id": "UC1-S22",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -301,8 +305,8 @@
     {
       "case_id": "UC1-S23",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 9,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -314,8 +318,8 @@
     {
       "case_id": "UC1-S24",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 9,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
@@ -327,8 +331,8 @@
     {
       "case_id": "UC1-S25",
       "score": 1.0,
-      "successful_model_calls": 0,
-      "deterministic_plan": true,
+      "successful_model_calls": 10,
+      "deterministic_plan": false,
       "specialists_run": [
         "fraud_detector",
         "grn_quantity_checker",
